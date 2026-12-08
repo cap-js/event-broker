@@ -7,7 +7,7 @@ async function initEventBroker() {
   return eb
 }
 
-describe('event broker ORD integration (@OrdId annotation)', () => {
+describe('event broker ORD integration (@ORD.Extensions.eventResource.ordId annotation)', () => {
   let emitSpy
 
   beforeEach(() => {
@@ -27,10 +27,10 @@ describe('event broker ORD integration (@OrdId annotation)', () => {
     return emitSpy.mock.calls.filter(([event]) => event === 'ord.extension.publish')
   }
 
-  test('publishes an Integration Dependency for a consumed event annotated with @OrdId', async () => {
+  test('publishes an Integration Dependency for a consumed event annotated with @ORD.Extensions.eventResource.ordId', async () => {
     cds.model.definitions['EventService.sap.demo.Test.Created.v1'] = {
       kind: 'event',
-      '@OrdId': 'sap.demo:eventResource:TestEvents:v1'
+      '@ORD.Extensions.eventResource.ordId': 'sap.demo:eventResource:TestEvents:v1'
     }
 
     const eb = await initEventBroker()
@@ -49,7 +49,7 @@ describe('event broker ORD integration (@OrdId annotation)', () => {
     expect(payload.data.integrationDependencies[0].partOfPackage).toBe('customer.app:package:capjseventbroker:v1')
   })
 
-  test('does not publish for events without an @OrdId annotation', async () => {
+  test('does not publish for events without an @ORD.Extensions.eventResource.ordId annotation', async () => {
     cds.model.definitions['EventService.some.Unannotated.Event.v1'] = { kind: 'event' }
 
     const eb = await initEventBroker()
@@ -59,10 +59,10 @@ describe('event broker ORD integration (@OrdId annotation)', () => {
     expect(ordExtensionCalls()).toHaveLength(0)
   })
 
-  test('does not publish for @OrdId-annotated events that are not actually consumed', async () => {
+  test('does not publish for @ORD.Extensions.eventResource.ordId-annotated events that are not actually consumed', async () => {
     cds.model.definitions['EventService.not.Subscribed.v1'] = {
       kind: 'event',
-      '@OrdId': 'sap.demo:eventResource:TestEvents:v1'
+      '@ORD.Extensions.eventResource.ordId': 'sap.demo:eventResource:TestEvents:v1'
     }
 
     await initEventBroker() // no eb.on(...) registered for the event above
@@ -71,10 +71,10 @@ describe('event broker ORD integration (@OrdId annotation)', () => {
     expect(ordExtensionCalls()).toHaveLength(0)
   })
 
-  test('ignores non-event definitions even if annotated with @OrdId', async () => {
+  test('ignores non-event definitions even if annotated with @ORD.Extensions.eventResource.ordId', async () => {
     cds.model.definitions['EventService.SomeEntity'] = {
       kind: 'entity',
-      '@OrdId': 'sap.demo:eventResource:TestEvents:v1'
+      '@ORD.Extensions.eventResource.ordId': 'sap.demo:eventResource:TestEvents:v1'
     }
 
     await initEventBroker()
@@ -83,14 +83,14 @@ describe('event broker ORD integration (@OrdId annotation)', () => {
     expect(ordExtensionCalls()).toHaveLength(0)
   })
 
-  test('groups multiple consumed events under the same @OrdId', async () => {
+  test('groups multiple consumed events under the same @ORD.Extensions.eventResource.ordId', async () => {
     cds.model.definitions['EventService.BP.Changed.v1'] = {
       kind: 'event',
-      '@OrdId': 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
+      '@ORD.Extensions.eventResource.ordId': 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
     }
     cds.model.definitions['EventService.BP.Created.v1'] = {
       kind: 'event',
-      '@OrdId': 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
+      '@ORD.Extensions.eventResource.ordId': 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
     }
 
     const eb = await initEventBroker()
@@ -111,7 +111,7 @@ describe('event broker ORD integration (@OrdId annotation)', () => {
   test('uses cds.env.ord.namespace for the integration dependency ordId, falling back to customer.app', async () => {
     cds.model.definitions['EventService.sap.demo.Test.Created.v1'] = {
       kind: 'event',
-      '@OrdId': 'sap.demo:eventResource:TestEvents:v1'
+      '@ORD.Extensions.eventResource.ordId': 'sap.demo:eventResource:TestEvents:v1'
     }
 
     const eb = await initEventBroker()
@@ -126,7 +126,7 @@ describe('event broker ORD integration (@OrdId annotation)', () => {
   test('uses cds.env.ord.integrationDependency.partOfPackage to override the default partOfPackage', async () => {
     cds.model.definitions['EventService.sap.demo.Test.Created.v1'] = {
       kind: 'event',
-      '@OrdId': 'sap.demo:eventResource:TestEvents:v1'
+      '@ORD.Extensions.eventResource.ordId': 'sap.demo:eventResource:TestEvents:v1'
     }
 
     const eb = await initEventBroker()

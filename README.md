@@ -83,14 +83,14 @@ If the parameter is not set, the [global request body size limit](https://pages.
 
 When both `@cap-js/event-broker` and `@cap-js/ord` plugins are installed, the Event Broker plugin can expose consumed events as an **Integration Dependency** in the ORD document.
 
-### Using the `@OrdId` annotation
+### Using the `@ORD.Extensions.eventResource.ordId` annotation
 
-Annotate the events you consume with `@OrdId`, giving the ORD ID of the external event resource they belong to. Subscribe to these events as usual, with `messaging.on()`:
+Annotate the events you consume with `@ORD.Extensions.eventResource.ordId`, giving the ORD ID of the external event resource they belong to. Subscribe to these events as usual, with `messaging.on()`:
 
 ```cds
 // srv/services.cds
 service EventService {
-  @OrdId: 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
+  @ORD.Extensions.eventResource.ordId: 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
   event sap.s4.beh.businesspartner.v1.BusinessPartner.Changed.v1 { /* ... */ }
 }
 ```
@@ -111,23 +111,23 @@ cds.once("served", async () => {
 });
 ```
 
-The `@OrdId` value should match the event resource identifier from the SAP Business Accelerator Hub or your event source's ORD document.
+The `@ORD.Extensions.eventResource.ordId` value should match the event resource identifier from the SAP Business Accelerator Hub or your event source's ORD document.
 
 ### Multiple Event Types per Event Resource
 
-A single event resource can contain multiple event types. Simply annotate related events with the same `@OrdId`:
+A single event resource can contain multiple event types. Simply annotate related events with the same `@ORD.Extensions.eventResource.ordId`:
 
 ```cds
 service EventService {
-  @OrdId: 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
+  @ORD.Extensions.eventResource.ordId: 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
   event sap.s4.beh.businesspartner.v1.BusinessPartner.Changed.v1 { /* ... */ }
 
-  @OrdId: 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
+  @ORD.Extensions.eventResource.ordId: 'sap.s4:eventResource:CE_BUSINESSPARTNEREVENTS:v1'
   event sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1 { /* ... */ }
 }
 ```
 
-The plugin automatically groups event types by their `@OrdId`.
+The plugin automatically groups event types by their `@ORD.Extensions.eventResource.ordId`.
 
 ### Configuring the Integration Dependency's package
 
@@ -149,7 +149,7 @@ The generated Integration Dependency requires a `partOfPackage` (mandatory per t
 At runtime, once services are served, the Event Broker plugin:
 
 1. Determines all events actually consumed via `messaging.on()`
-2. Looks up their `@OrdId` annotation in the CDS model and groups event types by it
+2. Looks up their `@ORD.Extensions.eventResource.ordId` annotation in the CDS model and groups event types by it
 3. Publishes the Integration Dependency via the CDS event `ord.extension.publish`
 
 ### Example ORD Output
@@ -186,7 +186,7 @@ At runtime, once services are served, the Event Broker plugin:
 
 ### Non-breaking
 
-The `@OrdId` annotation is **non-breaking** - existing code using `messaging.on()` continues to work unchanged. Only events that are both consumed via `messaging.on()` and annotated with `@OrdId` will appear in the ORD Integration Dependency.
+The `@ORD.Extensions.eventResource.ordId` annotation is **non-breaking** - existing code using `messaging.on()` continues to work unchanged. Only events that are both consumed via `messaging.on()` and annotated with `@ORD.Extensions.eventResource.ordId` will appear in the ORD Integration Dependency.
 
 ## Support, Feedback, Contributing
 

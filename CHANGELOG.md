@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 ### Added
 
-- ORD Integration Dependencies for events consumed via `messaging.on()` are now declared using the `@OrdId` CDS annotation
+- ORD Integration Dependencies for events consumed via `messaging.on()` are now declared using the `@ORD.Extensions.eventResource.ordId` CDS annotation
 
 ### Fixed
 

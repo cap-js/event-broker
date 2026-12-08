@@ -134,7 +134,7 @@ class EventBroker extends cds.MessagingService {
     cds.once('listening', () => {
       this.startListening()
     })
-    // ORD Integration Dependencies are derived from `@OrdId` annotations on consumed events
+    // ORD Integration Dependencies are derived from `@ORD.Extensions.eventResource.ordId` annotations on consumed events
     cds.once('served', () => {
       publishOrdExtension(this.subscribedTopics)
     })
@@ -360,12 +360,14 @@ class EventBroker extends cds.MessagingService {
 }
 
 // ============================================================================
-// ORD Integration Dependency via `@OrdId` CDS Annotation
+// ORD Integration Dependency via `@ORD.Extensions.eventResource.ordId` CDS Annotation
 // ============================================================================
 
+const ORD_ID_ANNOTATION = '@ORD.Extensions.eventResource.ordId'
+
 /**
- * Determine the consumed events that are annotated with `@OrdId` in the CDS model
- * and group them by their `@OrdId` value.
+ * Determine the consumed events that are annotated with `@ORD.Extensions.eventResource.ordId` in the CDS model
+ * and group them by that annotation's value.
  *
  * @param {Map<string, string>} subscribedTopics - topic -> event name, as tracked by cds.MessagingService
  * @returns {Map<string, string[]>} ordId -> event type names
@@ -376,9 +378,9 @@ function getOrdAnnotatedConsumedEvents(subscribedTopics) {
 
   for (const name in cds.model?.definitions ?? {}) {
     const def = cds.model.definitions[name]
-    if (def.kind !== 'event' || !def['@OrdId'] || !subscribedEvents.has(name)) continue
-    if (!ordIdToEvents.has(def['@OrdId'])) ordIdToEvents.set(def['@OrdId'], [])
-    ordIdToEvents.get(def['@OrdId']).push(name)
+    if (def.kind !== 'event' || !def[ORD_ID_ANNOTATION] || !subscribedEvents.has(name)) continue
+    if (!ordIdToEvents.has(def[ORD_ID_ANNOTATION])) ordIdToEvents.set(def[ORD_ID_ANNOTATION], [])
+    ordIdToEvents.get(def[ORD_ID_ANNOTATION]).push(name)
   }
 
   return ordIdToEvents
@@ -399,7 +401,7 @@ function getDefaultPartOfPackage(ordNamespace) {
 }
 
 /**
- * Build Integration Dependency extension data for the ORD plugin from `@OrdId`-annotated,
+ * Build Integration Dependency extension data for the ORD plugin from `@ORD.Extensions.eventResource.ordId`-annotated,
  * actually consumed events.
  *
  * @param {Map<string, string>} subscribedTopics - topic -> event name, as tracked by cds.MessagingService
