@@ -45,8 +45,13 @@ describe('event broker ORD integration (@ORD.Extensions.eventResource.ordId anno
     expect(payload.data.integrationDependencies[0].aspects[0].eventResources).toEqual([
       { ordId: 'sap.demo:eventResource:TestEvents:v1', subset: [{ eventType: 'EventService.sap.demo.Test.Created.v1' }] }
     ])
-    // mandatory per ORD spec, derived from package.json name when not configured
-    expect(payload.data.integrationDependencies[0].partOfPackage).toBe('customer.app:package:capjseventbroker:v1')
+    // mandatory per ORD spec, derived from package.json name when not configured (same default as @cap-js/ord)
+    expect(payload.data.integrationDependencies[0].ordId).toBe(
+      'customer.capjseventbroker:integrationDependency:consumedEvents:v1'
+    )
+    expect(payload.data.integrationDependencies[0].partOfPackage).toBe(
+      'customer.capjseventbroker:package:capjseventbroker:v1'
+    )
   })
 
   test('does not publish for events without an @ORD.Extensions.eventResource.ordId annotation', async () => {
@@ -108,7 +113,7 @@ describe('event broker ORD integration (@ORD.Extensions.eventResource.ordId anno
     expect(eventResource.subset).toHaveLength(2)
   })
 
-  test('uses cds.env.ord.namespace for the integration dependency ordId, falling back to customer.app', async () => {
+  test('uses cds.env.ord.namespace for the integration dependency ordId and the default partOfPackage', async () => {
     cds.model.definitions['EventService.sap.demo.Test.Created.v1'] = {
       kind: 'event',
       '@ORD.Extensions.eventResource.ordId': 'sap.demo:eventResource:TestEvents:v1'
@@ -121,6 +126,7 @@ describe('event broker ORD integration (@ORD.Extensions.eventResource.ordId anno
 
     const [, payload] = ordExtensionCalls()[0]
     expect(payload.data.integrationDependencies[0].ordId).toBe('sap.demo:integrationDependency:consumedEvents:v1')
+    expect(payload.data.integrationDependencies[0].partOfPackage).toBe('sap.demo:package:capjseventbroker:v1')
   })
 
   test('uses cds.env.ord.integrationDependency.partOfPackage to override the default partOfPackage', async () => {
@@ -136,5 +142,23 @@ describe('event broker ORD integration (@ORD.Extensions.eventResource.ordId anno
 
     const [, payload] = ordExtensionCalls()[0]
     expect(payload.data.integrationDependencies[0].partOfPackage).toBe('sap.demo:package:custom:v1')
+  })
+
+  test('resolves {namespace} and {type} placeholders in cds.env.ord.integrationDependency.partOfPackage', async () => {
+    cds.model.definitions['EventService.sap.demo.Test.Created.v1'] = {
+      kind: 'event',
+      '@ORD.Extensions.eventResource.ordId': 'sap.demo:eventResource:TestEvents:v1'
+    }
+
+    const eb = await initEventBroker()
+    eb.on('EventService.sap.demo.Test.Created.v1', () => {})
+    cds.env.ord = {
+      namespace: 'sap.demo',
+      integrationDependency: { partOfPackage: '{namespace}:{type}:events:v1' }
+    }
+    await cds.emit('served')
+
+    const [, payload] = ordExtensionCalls()[0]
+    expect(payload.data.integrationDependencies[0].partOfPackage).toBe('sap.demo:package:events:v1')
   })
 })

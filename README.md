@@ -131,14 +131,14 @@ The plugin automatically groups event types by their `@ORD.Extensions.eventResou
 
 ### Configuring the Integration Dependency's package
 
-The generated Integration Dependency requires a `partOfPackage` (mandatory per the ORD specification). By default, it is derived from the namespace (`cds.env.ord.namespace`) and the application name from `package.json`, matching the `@cap-js/ord` plugin's default package naming convention. If your app uses a custom package layout (e.g. because `sap:*` policy levels are configured), override it explicitly:
+The generated Integration Dependency requires a `partOfPackage` (mandatory per the ORD specification). Its ordId and package default to the `@cap-js/ord` naming: the namespace is `cds.env.ord.namespace`, or `customer.<package name without non-alphanumeric characters>` if not set, and the package is `<namespace>:package:<package name without non-alphanumeric characters>:v1`. If your app uses a custom package layout (e.g. because `sap:*` policy levels are configured), override it explicitly. The placeholders `{namespace}` and `{type}` (resolves to `package`) are supported, as in `@cap-js/ord`:
 
 ```json
 // .cdsrc.json
 {
   "ord": {
     "integrationDependency": {
-      "partOfPackage": "sap.myapp:package:events:v1"
+      "partOfPackage": "{namespace}:{type}:events:v1"
     }
   }
 }

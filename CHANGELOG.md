@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 ### Fixed
 
-- Generated Integration Dependency now includes the mandatory `partOfPackage` (defaults to the `@cap-js/ord` plugin's default package ordId, overridable via `cds.env.ord.integrationDependency.partOfPackage`)
+- Generated Integration Dependency now includes the mandatory `partOfPackage` (defaults to the `@cap-js/ord` plugin's default package ordId, overridable via `cds.env.ord.integrationDependency.partOfPackage`, which supports the `{namespace}` and `{type}` placeholders). Without `cds.env.ord.namespace`, the namespace defaults to `customer.<package name without non-alphanumeric characters>` like in `@cap-js/ord`.
 
 ## Version 0.3.1 - 2025-11-10
 

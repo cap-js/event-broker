@@ -387,6 +387,27 @@ function getOrdAnnotatedConsumedEvents(subscribedTopics) {
 }
 
 /**
+ * Technical application name as used by `@cap-js/ord`: the `package.json` name without non-alphanumeric characters.
+ *
+ * @returns {string}
+ */
+function getAppTechnicalName() {
+  const pkg = JSON.parse(cds.utils.fs.readFileSync(cds.utils.path.join(cds.root, 'package.json'), 'utf-8'))
+  return pkg.name.replace(/[^a-zA-Z0-9]/g, '')
+}
+
+/**
+ * Resolve `{namespace}` / `{type}` style placeholders the way `@cap-js/ord` does for `ordId` and `partOfPackage`.
+ *
+ * @param {string|undefined} value
+ * @param {Record<string, string>} context
+ * @returns {string|undefined}
+ */
+function resolvePlaceholders(value, context) {
+  return Object.entries(context).reduce((result, [key, replacement]) => result?.replaceAll(`{${key}}`, replacement), value)
+}
+
+/**
  * Derive the default `partOfPackage` ordId, matching the `@cap-js/ord` plugin's own
  * default package naming convention (`<namespace>:package:<technicalName>:v1`).
  *
@@ -394,10 +415,7 @@ function getOrdAnnotatedConsumedEvents(subscribedTopics) {
  * @returns {string}
  */
 function getDefaultPartOfPackage(ordNamespace) {
-  const pkg = JSON.parse(cds.utils.fs.readFileSync(cds.utils.path.join(cds.root, 'package.json'), 'utf-8'))
-  const appName = pkg.name.replace(/^@/, '').replace(/[@/]/g, '-')
-  const technicalName = appName.replace(/[^a-zA-Z0-9]/g, '')
-  return `${ordNamespace}:package:${technicalName}:v1`
+  return `${ordNamespace}:package:${getAppTechnicalName()}:v1`
 }
 
 /**
@@ -416,9 +434,12 @@ function buildIntegrationDependencyExtension(subscribedTopics) {
     subset: events.map(eventType => ({ eventType }))
   }))
 
-  const ordNamespace = cds.env?.ord?.namespace || 'customer.app'
+  // same default as `@cap-js/ord`: customer.<package name without non-alphanumeric characters>
+  const ordNamespace = cds.env?.ord?.namespace || `customer.${getAppTechnicalName()}`
   // `partOfPackage` is mandatory per the ORD spec; allow overriding via cds.env.ord.integrationDependency
-  const partOfPackage = cds.env?.ord?.integrationDependency?.partOfPackage || getDefaultPartOfPackage(ordNamespace)
+  const partOfPackage =
+    resolvePlaceholders(cds.env?.ord?.integrationDependency?.partOfPackage, { type: 'package', namespace: ordNamespace }) ||
+    getDefaultPartOfPackage(ordNamespace)
 
   return {
     integrationDependencies: [{
