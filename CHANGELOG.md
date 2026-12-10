@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## Unreleased
+
+### Added
+
+- ORD Integration Dependencies for events consumed via `messaging.on()` are now declared using the `@ORD.Extensions.eventResource.ordId` CDS annotation
+
+### Fixed
+
+- Generated Integration Dependency now includes the mandatory `partOfPackage` (defaults to the `@cap-js/ord` plugin's default package ordId, overridable via `cds.env.ord.integrationDependency.partOfPackage`, which supports the `{namespace}` and `{type}` placeholders). Without `cds.env.ord.namespace`, the namespace defaults to `customer.<package name without non-alphanumeric characters>` like in `@cap-js/ord`.
+
 ## Version 0.3.1 - 2025-11-10
 
 ### Added
